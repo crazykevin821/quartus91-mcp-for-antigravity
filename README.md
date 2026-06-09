@@ -49,7 +49,7 @@ $env:QUARTUS91_ROOT = "C:\altera\91\quartus"
 npm run smoke
 ```
 
-如果你是 Codex 用户，可以直接写入 `~\.codex\config.toml`：
+如果是 Codex 用户，可以直接写入 `~\.codex\config.toml`：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-mcp.ps1 `
@@ -64,15 +64,37 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-skill.ps1
 
 然后重启 Codex，让 MCP server 和 skill 生效。
 
-如果已经有旧的 `quartus91` 配置或旧 skill，可以加 `-Force` 覆盖：
+---
+
+如果是 **Antigravity** 用户，可以直接写入 `~\.gemini\config\mcp_config.json`：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-mcp.ps1 `
-  -QuartusRoot "C:\altera\91\quartus" `
-  -Force
-
-powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-skill.ps1 -Force
+powershell -ExecutionPolicy Bypass -File .\scripts\install-antigravity-mcp.ps1 `
+  -QuartusRoot "C:\altera\91\quartus"
 ```
+
+安装配套 Antigravity skill：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-antigravity-skill.ps1
+```
+
+然后重启 Antigravity，让 MCP server 和 skill 生效。
+
+---
+
+如果已经有旧的 `quartus91` 配置或旧 skill，可以加 `-Force` 覆盖安装：
+
+* **Codex**:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-mcp.ps1 -QuartusRoot "C:\altera\91\quartus" -Force
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-skill.ps1 -Force
+  ```
+* **Antigravity**:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-antigravity-mcp.ps1 -QuartusRoot "C:\altera\91\quartus" -Force
+  powershell -ExecutionPolicy Bypass -File .\scripts\install-antigravity-skill.ps1 -Force
+  ```
 
 ## 手动 MCP 配置
 
@@ -89,7 +111,7 @@ tool_timeout_sec = 1800
 QUARTUS91_ROOT = 'C:\altera\91\quartus'
 ```
 
-通用 MCP JSON 示例：
+通用 MCP JSON 示例（Antigravity 写入 `mcp_config.json`）：
 
 ```json
 {
@@ -253,25 +275,24 @@ I/O standard: 3.3-V LVTTL
 }
 ```
 
-## Codex Skill
+## Skill / 技能文件
 
-仓库内置 skill：
+仓库内置统一的 skill 规则文件：
 
 ```text
 skills/quartus91-vhdl-flow
 ```
 
-安装后，Codex 可以在相关请求中自动触发，也可以显式输入：
+该 Skill 完美支持 Codex 和 Antigravity，并在安装后会自动引导 Agent：
 
-```text
-Use $quartus91-vhdl-flow to create a VHDL project for the MAX II board, generate a .vwf stimulus file, lock pins, and run a functional simulation.
-```
+- **Codex 触发格式**: 显式输入 `Use $quartus91-vhdl-flow to ...` 或在数电实验相关上下文中自动匹配。
+- **Antigravity 触发格式**: 显式输入 `Use quartus91-vhdl-flow to ...` 或是直接描述数电实验需求（如“帮我做一个4位计数器”），系统会自动匹配并载入本 Skill。
 
-这个 skill 会指导 agent：
+这个 skill 会详细指导 agent：
 
 - 用 Quartus II 9.1 兼容的 VHDL 写法。
-- 根据用户的自然语言仿真需求生成 `.vwf`。
-- 优先使用 `maxii_epm1270t144c5_lab` preset 锁引脚。
+- 根据用户的自然语言仿真需求生成 `.vwf` 并设置波形刺激。
+- 优先使用 `maxii_epm1270t144c5_lab` preset 锁引脚，并支持 LCM12864 液晶等完整模块。
 - 避免 VGA/LED、I2C、数码管小数点等共享引脚冲突。
 - 先 dry-run 不确定的仿真/编译命令，再实际运行。
 
